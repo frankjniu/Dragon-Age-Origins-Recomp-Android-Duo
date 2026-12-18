@@ -1,15 +1,35 @@
 # Changelog
 
-## Unreleased
+## 0.2.9-alpha - "Open Alpha"
+
+The game on the second screen, for handhelds with a screen attached above.
 
 ### Second screen
 
-- **The game on the second screen** (issue #11). Options -> Second screen has a new choice,
-  **The game, the deck on the main screen**: the game plays on the second screen and the
-  companion deck shows on the handheld's own - for a screen attached above it, as on a
-  Retroid with its second-screen attachment. The controller, the options panel and the sound
-  stay as they are. If the second screen goes while you play, the game comes back to the
-  main one.
+- **The game on the second screen** (issue #11). **Options -> Second screen** has a new
+  choice, **The game, the deck on the main screen**. It is for a second screen attached above
+  the handheld's own, as on a Retroid with its second-screen attachment.
+  - The game plays on the second screen. The companion deck (party, quickbar, quests, map and
+    the rest) shows on the handheld's own screen, where you can tap it.
+  - The controller, the options panel and the sound work as before.
+  - It takes effect the next time the game starts.
+  - If the second screen goes while you play, the game comes back to the main screen.
+- **The picture fits the second screen.** The game shows at the largest 16:9 (or 4:3) the
+  second screen holds. On a smaller screen, a lower **Rendering resolution** can look as good
+  and run faster. On a nearly square one, **Aspect ratio 4:3** fills more of it.
+- **Known limits:**
+  - **FSR 3.1** still makes its picture at 1920x1080, then shrinks it to fit a smaller second
+    screen. That costs GPU time for detail the screen can't show.
+  - The **on-screen controller** stays on the main screen, over the deck.
+  - It has been tried on the AYN Thor, with the game on its lower screen. It hasn't been tried
+    on a Retroid yet. Reports are welcome.
+
+### Installing
+
+- **From 0.2.0-alpha to 0.2.8-alpha:** the launcher installs this update under **Launch Dragon
+  Age**. No Build again is needed. Your saves, game data, mods and settings stay.
+- **From 0.1.9-alpha or earlier:** the launcher installs it too, and then shows **Build again**.
+  Choose it once (about eight minutes).
 
 ## 0.2.8-alpha - "Open Alpha"
 
