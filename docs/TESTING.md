@@ -1454,6 +1454,17 @@ characters; the owner's are never moved.
 - The bin is `files/content/00000001/.deleted/<time ms>/` (its whole characters' earlier
   copies in `earlier/`); the `saves:` lines in `logcat -s Warden` say what moved where.
 
+### The game on the second screen (PLAN 10.25)
+
+- `run-as dev.daorecompandroid.duo sh -c 'echo swap > files/deck'` (Options -> Second
+  screen -> *The game, the deck on the main screen*); `rm files/deck` is the default again.
+  The log says `game screen: the game on display 4` and `deck: on the main screen`.
+- Each screen's picture: `adb shell dumpsys SurfaceFlinger --display-id` names the two
+  physical displays; `adb exec-out screencap -p -d <id>` takes one.
+- The keys after a tap on the deck: `input -d 0 tap` a tab, then `input keycombination
+  KEYCODE_BUTTON_SELECT KEYCODE_BUTTON_START` opens the options panel (`options: panel
+  open`); `dumpsys window | grep mTopFocusedDisplayId` stays 0.
+
 ### The second device's priority (PLAN 9.21)
 
 - `files/hack-priority-probe` holding a number of seconds: that long after the GPU starts

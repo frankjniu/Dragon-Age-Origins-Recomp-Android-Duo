@@ -3702,6 +3702,43 @@ behind the owner's (CLAUDE.md).
       the d-pad, focus back on its name; deleted, the bin's same two pages, emptied. Not yet seen in
       the game's Load Game list after a deletion (the enumerator lists the folders there;
       an import's Keep both, the same as a restore to the next slot, was seen in 11.2).
+- [x] 10.25 **The game on the second screen, the deck on the main one (issue #11; the owner,
+      2026-12-18, chose the first of three ways) - done (session 54).** The reporter's
+      Retroid has its second screen attached above the handheld's own; the game played
+      only on the main (lower) one. Options -> Second screen gains a third value, `swap`
+      (*The game, the deck on the main screen*; `files/deck`; from the next start; offered
+      where the deck is). Three ways were weighed: (1) only the game's surface moves - a
+      `Presentation` on the second display holds `GameSurfaceView`, `GameActivity` stays
+      on the main display with the deck in its window; (2) `GameActivity` itself launched
+      on the second display, the deck on the main - rejected: Android's per-display focus
+      gives the keys to the display last touched, so each tap on the deck would take the
+      controller from the game (what `DeckActivity`'s `focusToGame` works around), and on
+      the Thor an activity on the second screen takes that screen's volume (BUG-116);
+      (3) a live swap during play - (1) plus a button, left for later. Built: (1).
+      `GameScreen.java` moves the surface as the game boots (`moveToSecondScreen`, before
+      `bootGuest`, which already waits for a valid surface); its window not focusable,
+      wide colour, minimal post-processing and the screen kept on, as the manifest gives
+      the activity. `Deck` draws into a view on the main screen (`setMainHost`) as well as
+      a Presentation - one `openDeck` for both, a token in place of the Presentation's
+      identity. Home hides the window and with it the surface (destroyed and made again
+      on return, as before); Android dismissing it - its display removed - puts the
+      surface back on the main screen and closes the deck (`gameScreenLost`). A display
+      switched off but still there keeps it (BUG-110's late wake). HDR's peak and the
+      debugging report's display are the game's display. Settings it touches: the output
+      is the largest 16:9 (or 4:3) area of the game's surface, so Rendering resolution and
+      Upscaling follow the second screen's size (on the Thor's 1240x1080, 16:9 is
+      1240x698 and the default 1280x720 is scaled down: 960x540, or Aspect ratio 4:3,
+      suit it better); FSR 3.1's output is still fixed at 1920x1080 (`warden_fsr3.cc`
+      `maxUpscaleSize`), scaled down there - not yet changed; the Choreographer's refresh
+      period (the frame-time histogram only) is the main display's - both Thor screens are
+      120 Hz; the on-screen controller stays over the main screen, on the deck. Tested on
+      the Thor (runs 1036-1038): the game on display 4 at 1240x1080, letterboxed 16:9;
+      the deck full-screen on the main one with the game's art; a tap on its Codex tab,
+      then Select+Start opened the options panel on the main screen (focus stays the
+      game's, top focused display 0); Home put the second screen back to Android, the
+      game's return brought it back and it ran on (2,940 frames); Companion deck as
+      before (run 1038). Not tested: the display removed while playing (the Thor's
+      cannot be), nor on the reporter's device.
 
 
 ## Phase 11 — Release

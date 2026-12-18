@@ -490,14 +490,20 @@ final class Options {
                 }),
         // PLAN 8: the companion deck on the handheld's second screen while the game runs
         // (DeckActivity) - the party, the quests and the rest, read-only. Offered where
-        // there is a second display; on unless chosen otherwise.
+        // there is a second display; on unless chosen otherwise. Issue #11 (PLAN 10.25): "swap"
+        // puts the game on the second screen and the deck on the main one (GameScreen) - for
+        // a screen attached above the handheld's own; from the next start.
         new Option("deck", "Second screen", "on", false,
-                new String[] {"on", "off"},
-                new String[] {"Companion deck", "Off"},
+                new String[] {"on", "swap", "off"},
+                new String[] {"Companion deck", "The game, the deck on the main screen", "Off"},
                 new String[] {
-                    "The lower screen shows the party, the quests and more from the game"
+                    "The second screen shows the party, the quests and more from the game"
                             + " while you play - read-only, by touch.",
-                    "The lower screen is left to Android while you play.",
+                    "The game plays on the second screen and the companion deck shows on the"
+                            + " main screen - for a screen attached above the handheld. The"
+                            + " picture fits the second screen's size; this list stays on the"
+                            + " main screen. If the second screen goes, the game comes back.",
+                    "The second screen is left to Android while you play.",
                 }),
         // The owner, 2026-11-01: the performance numbers - frames a second, frame time,
         // 1% low, power drawn (PerfStats) - on the second screen's Perf tab while the deck

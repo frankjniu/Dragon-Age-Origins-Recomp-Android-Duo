@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Second screen
+
+- **The game on the second screen** (issue #11). Options -> Second screen has a new choice,
+  **The game, the deck on the main screen**: the game plays on the second screen and the
+  companion deck shows on the handheld's own - for a screen attached above it, as on a
+  Retroid with its second-screen attachment. The controller, the options panel and the sound
+  stay as they are. If the second screen goes while you play, the game comes back to the
+  main one.
+
 ## 0.2.8-alpha - "Open Alpha"
 
 Delete saves and whole characters, with a recycle bin.

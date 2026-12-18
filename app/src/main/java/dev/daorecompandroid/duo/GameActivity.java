@@ -77,6 +77,12 @@ public final class GameActivity extends Activity {
     private boolean preLaunch;
     /** PLAN 8: the second screen's deck, opened as the game starts. */
     private final Deck deck = new Deck();
+    /** Issue #11 (PLAN 10.25): the game's surface on the second screen, when chosen. */
+    private final GameScreen gameScreen = new GameScreen();
+    /** The content view: the surface's home on the main screen, and the deck's when moved. */
+    private FrameLayout root;
+    /** Issue #11: the deck's place on the main screen while the game has the second. */
+    private FrameLayout deckHost;
     /** The "Performance tab/overlay" option's main-screen half: shown when no deck is. */
     private PerfOverlay perfOverlay;
     /** PLAN 10.17: the on-screen controller, shown while its option is on and the game plays. */
@@ -125,7 +131,7 @@ public final class GameActivity extends Activity {
         report.setTypeface(android.graphics.Typeface.MONOSPACE);
         report.setText("starting native runtime…");
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.addView(surfaceView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         // The overlay is scrollable and occupies the left half.
@@ -163,16 +169,7 @@ public final class GameActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
         // PLAN 9.2: HDR10 is offered where the display takes it, up to its peak.
-        android.view.Display display = getDisplay();
-        android.view.Display.HdrCapabilities hdr =
-                display == null ? null : display.getHdrCapabilities();
-        if (hdr != null) {
-            for (int type : hdr.getSupportedHdrTypes()) {
-                if (type == android.view.Display.HdrCapabilities.HDR_TYPE_HDR10) {
-                    hdrPeakNits = hdr.getDesiredMaxLuminance();
-                }
-            }
-        }
+        hdrPeakNits = hdrPeak(getDisplay());
         Options.hdrAvailable = hdrPeakNits > 0f;
         // PLAN 8: the second screen's deck is offered where there is one.
         Options.deckAvailable = Deck.findDisplay(this) != null;
@@ -309,6 +306,58 @@ public final class GameActivity extends Activity {
         bootWhenReady();
     }
 
+    /** PLAN 9.2: the display's HDR10 peak in nits, 0 when it takes no HDR10. */
+    private static float hdrPeak(android.view.Display display) {
+        android.view.Display.HdrCapabilities hdr =
+                display == null ? null : display.getHdrCapabilities();
+        if (hdr != null) {
+            for (int type : hdr.getSupportedHdrTypes()) {
+                if (type == android.view.Display.HdrCapabilities.HDR_TYPE_HDR10) {
+                    return hdr.getDesiredMaxLuminance();
+                }
+            }
+        }
+        return 0f;
+    }
+
+    /**
+     * Issue #11 (PLAN 10.25): Second screen -> "The game, the deck on the main screen". The
+     * surface goes to the second display as the game starts - the boot below waits for it
+     * there - and the deck, opened with the game, comes here in its place. HDR is the game
+     * display's.
+     */
+    private void moveToSecondScreen() {
+        if (!GameScreen.wanted(getFilesDir())
+                || !gameScreen.open(this, surfaceView, this::gameScreenLost)) {
+            return;
+        }
+        deckHost = new FrameLayout(this);
+        deckHost.setBackgroundColor(0xFF000000);
+        root.addView(deckHost, 0, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        deck.setMainHost(deckHost);
+        float peak = hdrPeak(gameScreen.display());
+        if (peak != hdrPeakNits && runtimeStarted) {
+            hdrPeakNits = peak;
+            NativeBridge.displayHdr(hdrPeakNits);
+        }
+    }
+
+    /** Issue #11: the second display went - the game back here, the deck with it gone. */
+    private void gameScreenLost() {
+        deck.close();
+        deck.setMainHost(null);
+        if (deckHost != null) {
+            root.removeView(deckHost);
+            deckHost = null;
+        }
+        root.addView(surfaceView, 0, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (perfOverlay != null) {
+            perfOverlay.setDeckShowing(false);
+        }
+    }
+
     /**
      * Starts the game once its data is here and the surface exists. Called at launch,
      * and again when an extraction ends, so a first launch plays once the disc is
@@ -327,6 +376,7 @@ public final class GameActivity extends Activity {
         // Now, not at startup: the button prompts, the intro logos and the title update
         // as the settings hold them as the game launches. Once per process.
         NativeBridge.loadTitle(gameData);
+        moveToSecondScreen();
         bootPending = true;
         reportHost.setVisibility(View.GONE);
         handler.post(new Runnable() {
@@ -397,6 +447,7 @@ public final class GameActivity extends Activity {
     protected void onStart() {
         super.onStart();
         if (guestBooted) {
+            gameScreen.show();
             deck.show(this, getFilesDir());
         }
     }
@@ -405,6 +456,7 @@ public final class GameActivity extends Activity {
     protected void onStop() {
         if (guestBooted && !isFinishing()) {
             deck.hide(this);
+            gameScreen.hide();
         }
         super.onStop();
     }
@@ -558,6 +610,7 @@ public final class GameActivity extends Activity {
             controllers = null;
         }
         deck.close();
+        gameScreen.close();
         if (perfOverlay != null) {
             perfOverlay.stop();
         }
@@ -1728,7 +1781,9 @@ public final class GameActivity extends Activity {
      */
     private String describeDisplay() {
         StringBuilder out = new StringBuilder("DISPLAY (platform)\n");
-        android.view.Display display = getDisplay();
+        // Issue #11: the game's display, the second one when it plays there.
+        android.view.Display display = gameScreen.display() != null
+                ? gameScreen.display() : getDisplay();
         if (display == null) {
             return out.append("  no display\n\n").toString();
         }

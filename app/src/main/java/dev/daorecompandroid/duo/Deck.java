@@ -42,6 +42,18 @@ final class Deck {
 
     private Presentation presentation;
     private HandlerThread pullThread;
+    /**
+     * Issue #11 (PLAN 10.25): with the game on the second screen ({@link GameScreen}), the
+     * view on the main screen the deck is drawn in instead of a Presentation; else null.
+     */
+    private android.view.ViewGroup mainHost;
+    /** The deck open now - what its pull thread and art loader check they still serve. */
+    private Object shownToken;
+
+    /** Issue #11: the deck in this view on the main screen from the next open; null undoes it. */
+    void setMainHost(android.view.ViewGroup host) {
+        mainHost = host;
+    }
 
     /** The second display to put the deck on, or null. */
     static Display findDisplay(Context context) {
@@ -72,6 +84,23 @@ final class Deck {
         if ("off".equals(Options.read(filesDir, Options.byFile("deck")))) {
             Log.i(TAG, "deck: off (the options)");
             return false;
+        }
+        if (mainHost != null) {
+            // Issue #11: the game has the second screen; the deck is here, on the main one.
+            final android.view.ViewGroup host = mainHost;
+            Log.i(TAG, "deck: on the main screen, the game on the second");
+            try {
+                openDeck(activity, activity, view -> {
+                    host.removeAllViews();
+                    host.addView(view, new android.view.ViewGroup.LayoutParams(
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                            android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+                }, () -> { }, filesDir);
+                return true;
+            } catch (RuntimeException e) {
+                Log.e(TAG, "deck: could not be opened", e);
+                return false;
+            }
         }
         Display display = findDisplay(activity);
         if (display == null) {
@@ -107,7 +136,20 @@ final class Deck {
         presentation = new Presentation(activity, display);
         presentation.getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        final Presentation shown = presentation;
+        final Presentation window = presentation;
+        openDeck(activity, window.getContext(), window::setContentView, window::show, filesDir);
+        Log.i(TAG, "deck: Presentation shown on display " + display.getDisplayId());
+    }
+
+    /**
+     * The deck drawn by {@code content} - a Presentation's, or a view on the main screen
+     * (issue #11) - and pulling straight from the native side; {@code reveal} shows it.
+     */
+    private void openDeck(Activity activity, Context context,
+                          java.util.function.Consumer<android.view.View> content,
+                          Runnable reveal, File filesDir) {
+        final Object shown = new Object();
+        shownToken = shown;
         final boolean showData = new File(filesDir, "deck-trace").exists();
         final DeckSource source = new DeckSource.Native();
         final Handler ui = new Handler(Looper.getMainLooper());
@@ -135,18 +177,18 @@ final class Deck {
                 }
             }
             current[0] = view;
-            shown.setContentView(view);
+            content.accept(view);
             return view;
         };
-        wire.apply(new DeckView(presentation.getContext(), showData));
-        presentation.show();
+        wire.apply(new DeckView(context, showData));
+        reveal.run();
         new Thread(() -> {
             DeckFonts fonts = DeckFonts.load(activity);
             DeckArt art = DeckArt.load(activity);
             if (fonts != null || art != null) {
                 ui.post(() -> {
-                    if (presentation == shown) {
-                        wire.apply(new DeckView(shown.getContext(), showData, fonts, art));
+                    if (shownToken == shown) {
+                        wire.apply(new DeckView(context, showData, fonts, art));
                     }
                 });
             }
@@ -154,7 +196,7 @@ final class Deck {
         pull.post(new Runnable() {
             @Override
             public void run() {
-                if (presentation != shown) {
+                if (shownToken != shown) {
                     return;
                 }
                 if (hidden) {
@@ -169,7 +211,7 @@ final class Deck {
                 final boolean perf = "on".equals(
                         Options.read(filesDir, Options.byFile("perf")));
                 ui.post(() -> {
-                    if (presentation != shown) {
+                    if (shownToken != shown) {
                         return;
                     }
                     try {
@@ -192,7 +234,7 @@ final class Deck {
                             return source.portrait(slot);
                         }
                     }, (slot, face) -> ui.post(() -> {
-                        if (presentation == shown) {
+                        if (shownToken == shown) {
                             facesGiven[slot] = face;
                             current[0].setFace(slot, face);
                         }
@@ -204,7 +246,6 @@ final class Deck {
             private final DeckFaces faces = new DeckFaces();
             private int pulls;
         });
-        Log.i(TAG, "deck: Presentation shown on display " + display.getDisplayId());
     }
 
     /**
@@ -315,6 +356,10 @@ final class Deck {
             return;
         }
         hidden = false;
+        if (mainHost != null && shownToken != null) {
+            Log.i(TAG, "deck: back with the game (on the main screen)");
+            return;
+        }
         if (presentation != null) {
             // Android dismisses a Presentation whose display goes (BUG-110's wake, a cable):
             // shown again only on a display still there and on, else made afresh.
@@ -338,6 +383,10 @@ final class Deck {
     /** Closes a Presentation deck (DeckActivity closes with the game's process). */
     void close() {
         stopWaiting();
+        shownToken = null;
+        if (mainHost != null) {
+            mainHost.removeAllViews();
+        }
         if (presentation != null) {
             presentation.dismiss();
             presentation = null;
