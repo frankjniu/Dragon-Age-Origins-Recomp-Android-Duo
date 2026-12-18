@@ -1464,6 +1464,9 @@ characters; the owner's are never moved.
 - The keys after a tap on the deck: `input -d 0 tap` a tab, then `input keycombination
   KEYCODE_BUTTON_SELECT KEYCODE_BUTTON_START` opens the options panel (`options: panel
   open`); `dumpsys window | grep mTopFocusedDisplayId` stays 0.
+- The on-screen controller there (`echo on > files/touch-controls`; off again after): a
+  control is pressed on the second screen with `input -d 4 swipe x y x y 150` (display 4,
+  the logical id the log names) - Start at the bottom centre, the panel's button top left.
 
 ### The second device's priority (PLAN 9.21)
 

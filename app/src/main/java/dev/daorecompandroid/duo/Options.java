@@ -501,8 +501,9 @@ final class Options {
                             + " while you play - read-only, by touch.",
                     "The game plays on the second screen and the companion deck shows on the"
                             + " main screen - for a screen attached above the handheld. The"
-                            + " picture fits the second screen's size; this list stays on the"
-                            + " main screen. If the second screen goes, the game comes back.",
+                            + " picture fits the second screen's size, and the on-screen"
+                            + " controller goes with it; this list stays on the main screen. If"
+                            + " the second screen goes, the game comes back.",
                     "The second screen is left to Android while you play.",
                 }),
         // The owner, 2026-11-01: the performance numbers - frames a second, frame time,

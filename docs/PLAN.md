@@ -3731,13 +3731,19 @@ behind the owner's (CLAUDE.md).
       suit it better); FSR 3.1's output is still fixed at 1920x1080 (`warden_fsr3.cc`
       `maxUpscaleSize`), scaled down there - not yet changed; the Choreographer's refresh
       period (the frame-time histogram only) is the main display's - both Thor screens are
-      120 Hz; the on-screen controller stays over the main screen, on the deck. Tested on
+      120 Hz. The on-screen controller follows the game's display (the owner, the same
+      day, before the release): `TouchControls` moves into the Presentation with the
+      surface, over it as ever, and back to its place in the root if the display goes; the
+      Presentation takes touch, and its window never takes the key focus. Tested on
       the Thor (runs 1036-1038): the game on display 4 at 1240x1080, letterboxed 16:9;
       the deck full-screen on the main one with the game's art; a tap on its Codex tab,
       then Select+Start opened the options panel on the main screen (focus stays the
       game's, top focused display 0); Home put the second screen back to Android, the
       game's return brought it back and it ran on (2,940 frames); Companion deck as
-      before (run 1038). Not tested: the display removed while playing (the Thor's
+      before (run 1038). Run 1039, the on-screen controller on: drawn over the game on
+      display 4 in the player's own layout and size; its Start, touched there, took the
+      title past Press START; its panel button opened the options panel on the main
+      screen; Home and back brought both back. Not tested: the display removed while playing (the Thor's
       cannot be), nor on the reporter's device.
 
 

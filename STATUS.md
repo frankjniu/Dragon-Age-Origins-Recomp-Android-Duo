@@ -1880,6 +1880,9 @@ Newest first. One short entry per session: what changed, what's next.
   1240x1080 on the lower screen, the deck on the upper; a deck tap then Select+Start opened
   the panel (the focus the game's); Home and back; the default as before. Not tested: the
   display removed while playing.
+- **The on-screen controller follows the game** (the owner, before the release): it moves
+  into the Presentation with the surface. Run 1039: drawn over the game on the lower screen;
+  its Start and panel button by touch there; Home and back.
 
 ### 2026-11-27 (session 53) - Issue #8: deleting saves, a recycle bin (PLAN 10.24)
 

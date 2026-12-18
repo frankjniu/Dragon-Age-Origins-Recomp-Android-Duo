@@ -12,6 +12,8 @@ The game on the second screen, for handhelds with a screen attached above.
   - The game plays on the second screen. The companion deck (party, quickbar, quests, map and
     the rest) shows on the handheld's own screen, where you can tap it.
   - The controller, the options panel and the sound work as before.
+  - The **on-screen controller** goes with the game: it is drawn over the game on the second
+    screen and played there by touch.
   - It takes effect the next time the game starts.
   - If the second screen goes while you play, the game comes back to the main screen.
 - **The picture fits the second screen.** The game shows at the largest 16:9 (or 4:3) the
@@ -20,7 +22,6 @@ The game on the second screen, for handhelds with a screen attached above.
 - **Known limits:**
   - **FSR 3.1** still makes its picture at 1920x1080, then shrinks it to fit a smaller second
     screen. That costs GPU time for detail the screen can't show.
-  - The **on-screen controller** stays on the main screen, over the deck.
   - It has been tried on the AYN Thor, with the game on its lower screen. It hasn't been tried
     on a Retroid yet. Reports are welcome.
 

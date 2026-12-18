@@ -83,6 +83,8 @@ public final class GameActivity extends Activity {
     private FrameLayout root;
     /** Issue #11: the deck's place on the main screen while the game has the second. */
     private FrameLayout deckHost;
+    /** Issue #11: the on-screen controller's place in {@link #root} before it moved. */
+    private int touchControlsPlace;
     /** The "Performance tab/overlay" option's main-screen half: shown when no deck is. */
     private PerfOverlay perfOverlay;
     /** PLAN 10.17: the on-screen controller, shown while its option is on and the game plays. */
@@ -327,8 +329,13 @@ public final class GameActivity extends Activity {
      * display's.
      */
     private void moveToSecondScreen() {
-        if (!GameScreen.wanted(getFilesDir())
-                || !gameScreen.open(this, surfaceView, this::gameScreenLost)) {
+        if (!GameScreen.wanted(getFilesDir())) {
+            return;
+        }
+        // The owner, 2026-12-18: the on-screen controller follows the game's display, over
+        // the game as ever. Its place here kept for a display that goes.
+        touchControlsPlace = root.indexOfChild(touchControls);
+        if (!gameScreen.open(this, this::gameScreenLost, surfaceView, touchControls)) {
             return;
         }
         deckHost = new FrameLayout(this);
@@ -352,6 +359,8 @@ public final class GameActivity extends Activity {
             deckHost = null;
         }
         root.addView(surfaceView, 0, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.addView(touchControls, touchControlsPlace, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         if (perfOverlay != null) {
             perfOverlay.setDeckShowing(false);
