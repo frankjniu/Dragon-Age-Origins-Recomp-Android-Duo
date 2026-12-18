@@ -334,7 +334,7 @@ setting's description in the panel matches the table.
 | &nbsp;&nbsp;&nbsp;Rest the CPU while the GPU draws | Off · **On** | *Off:* The game waits for the GPU as on the console, keeping a core busy: hotter, at the same frame rate.<br>*On:* The render thread sleeps until the GPU has moved on: cooler at the same frame rate (uncapped at the King's Camp, with the CPU rest: the hottest core 85 C against 95). |
 | Headphones | **Stereo** · Surround | *Stereo:* The speakers' mixdown.<br>*Surround:* The game's five speakers placed around you - on headphones only. |
 | Volume boost | **Off** · +6 dB · +12 dB · +18 dB | *Off:* The game's sound as it is mixed.<br>*+6 dB:* Louder; the loudest moments held just under full volume.<br>*+12 dB:* Much louder - for the handheld's speakers; the loudest moments held just under full volume.<br>*+18 dB:* Loudest; the louder moments of combat held down more often. |
-| Second screen \* | **Companion deck** · Off | *Companion deck:* The lower screen shows the party, the quests and more from the game while you play - read-only, by touch.<br>*Off:* The lower screen is left to Android while you play. |
+| Second screen \* | **Companion deck** · The game, the deck on the main screen · Off | *Companion deck:* The second screen shows the party, the quests and more from the game while you play - read-only, by touch.<br>*The game, the deck on the main screen:* The game plays on the second screen and the companion deck shows on the main screen - for a screen attached above the handheld. The picture fits the second screen's size, and the on-screen controller goes with it; this list stays on the main screen. If the second screen goes, the game comes back.<br>*Off:* The second screen is left to Android while you play. |
 | Performance tab/overlay | **Off** · On | *Off:* No performance numbers: the second screen's Perf tab is hidden.<br>*On:* The game's and the screen's frames a second, frame time, 1% low, power, frame generation, upscaling and resolutions - on the second screen's Perf tab when it shows, otherwise at the top of the main screen. |
 | Debugging Mode \* | **Off** · On | *Off:* The game logs only what it always does, to Android's own log.<br>*On:* From the next start the game records everything to a file, and the options in the game offer "Exit and export save/logs": one .zip in Downloads to send with a bug report. Uses more storage. |
 | On-screen controller | **Off** · On | *Off:* Only the controller in your hands.<br>*On:* An Xbox controller over the game, played by touch: sticks, D-pad, A B X Y, bumpers, triggers, Back, Start and a button for this panel. Turning it on sets the Button prompts to Xbox. |
@@ -445,6 +445,12 @@ while you try settings.
 With **Second screen → Companion deck**, the lower screen shows the game's state while you
 play. It is read-only, apart from the quickbar's taps, and it never takes the controller from
 the game. Tap the tabs along the top.
+
+With a second screen attached above the handheld (a Retroid's attachment, say), **Second
+screen → The game, the deck on the main screen** turns this around: the game plays on the
+attached screen and the deck shows on the handheld's own. The controller, the options and the
+sound stay with the game as ever, and the on-screen controller is drawn over the game there. The picture is the largest 16:9 (or 4:3) the second screen
+holds, so on a smaller screen a lower **Rendering resolution** may look as good and run faster.
 
 | Tab | What it shows |
 |---|---|
